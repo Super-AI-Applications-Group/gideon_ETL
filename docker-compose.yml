@@ -1,0 +1,7 @@
+services:
+  etl:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: gideon-etl:latest
+    restart: unless-stopped
