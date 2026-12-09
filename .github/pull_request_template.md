@@ -10,4 +10,5 @@
 ## Checklist
 - [ ] `uv run ruff check` and `uv run ruff format --check` pass
 - [ ] `uv run ty check` passes
+- [ ] `uv run pytest` passes
 - [ ] Docs (README) updated if behavior or setup changed
