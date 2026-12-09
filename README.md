@@ -47,18 +47,24 @@ uv run ty check    # type check
 
 ## Contributing and branch protection
 
-`main` is protected by a repository ruleset:
+Two long-lived branches, both protected by repository rulesets:
 
-- Direct pushes to `main` are not allowed. All changes go through a pull request.
-- Force pushes and deletion of `main` are blocked.
-- Required status checks (lint, type check, and the pipeline tests) run on a **self-hosted runner** on the maintainer's machine. Opening a pull request triggers the runner, which executes the checks and reports the result back to the pull request. Checks must pass before a pull request can be merged.
+- **`dev`** — integration branch. All feature work is merged here first.
+- **`main`** — stable branch. Only receives finished work, promoted from `dev`.
+
+Rules on both branches:
+
+- Direct pushes are not allowed. All changes go through a pull request.
+- Force pushes and deletion are blocked.
+- Only **rebase** merges are allowed (no squash, no merge commits).
+- Required status checks (lint, type check, and the pipeline tests) are planned to run on a **self-hosted runner** on the maintainer's machine. They are not configured yet.
 
 Workflow:
 
-1. Create a branch from `main`.
-2. Commit your changes and open a pull request.
-3. Wait for the self-hosted checks to finish green.
-4. Merge the pull request.
+1. Create a feature branch from `dev`.
+2. Commit your changes and open a pull request **into `dev`**.
+3. Wait for the checks to finish green, then rebase-merge into `dev`.
+4. When `dev` is ready for release, open a pull request from `dev` into `main` and rebase-merge it.
 
 ## License
 
