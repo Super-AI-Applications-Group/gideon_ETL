@@ -1,0 +1,59 @@
+"""Extract raw records from a source. Each source implements ``Extractor``."""
+
+from collections.abc import Iterator
+from typing import Protocol, TypedDict, cast
+
+from src.etl.http import FetchError, JsonFetcher
+
+
+class ExtractError(RuntimeError):
+    """Raised when a source cannot produce records for an indicator."""
+
+
+class GhoRecord(TypedDict, total=False):
+    """Fields of one row returned by the WHO GHO OData API that we use."""
+
+    IndicatorCode: str
+    SpatialDim: str | None
+    TimeDim: int | None
+    Dim1: str | None
+    NumericValue: float | None
+    Value: str | None
+    Low: float | None
+    High: float | None
+
+
+class Extractor(Protocol):
+    def extract(self, indicator: str) -> Iterator[GhoRecord]: ...
+
+
+class GhoExtractor:
+    """Reads every row of an indicator from the GHO OData API, page by page."""
+
+    def __init__(
+        self, fetcher: JsonFetcher, base_url: str, page_size: int = 500
+    ) -> None:
+        if page_size < 1:
+            raise ValueError("page_size must be at least 1")
+        self._fetcher = fetcher
+        self._base_url = base_url.rstrip("/")
+        self._page_size = page_size
+
+    def extract(self, indicator: str) -> Iterator[GhoRecord]:
+        skip = 0
+        while True:
+            rows = self._fetch_page(indicator, skip)
+            yield from rows
+            if len(rows) < self._page_size:
+                return
+            skip += self._page_size
+
+    def _fetch_page(self, indicator: str, skip: int) -> list[GhoRecord]:
+        params = {"$top": str(self._page_size), "$skip": str(skip)}
+        try:
+            payload = self._fetcher.get_json(f"{self._base_url}/{indicator}", params)
+        except FetchError as exc:
+            raise ExtractError(f"{indicator}: {exc}") from exc
+        if not isinstance(payload, dict) or not isinstance(payload.get("value"), list):
+            raise ExtractError(f"{indicator}: unexpected response shape")
+        return cast(list[GhoRecord], payload["value"])

@@ -1,0 +1,20 @@
+# Disease catalog: each [diseases.<name>] table lists the WHO GHO indicator codes
+# to extract for that disease. To add a disease, add a table here; no code changes.
+#
+# Indicator codes can be listed with: GET https://ghoapi.azureedge.net/api/Indicator
+
+[diseases.hiv]
+indicators = [
+    "HIV_0000000001",  # Estimated number of people (all ages) living with HIV
+    "HIV_0000000026",  # Number of new HIV infections
+    "HIV_0000000006",  # Number of people dying from HIV-related causes
+    "HIV_ARTCOVERAGE", # Estimated antiretroviral therapy coverage among people living with HIV (%)
+]
+
+[diseases.malaria]
+indicators = [
+    "MALARIA_EST_INCIDENCE", # Estimated malaria incidence
+    "MALARIA_EST_MORTALITY", # Estimated malaria mortality rate
+    "MALARIA_EST_CASES",     # Estimated number of malaria cases
+    "MALARIA_EST_DEATHS",    # Estimated number of malaria deaths
+]
