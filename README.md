@@ -1,17 +1,23 @@
 # gideon_ETL
 
-ETL pipeline that extracts data from the Gideon Online API, transforms it, and loads it into a database.
+> Working name. The project name is still under discussion and may change.
 
-- **Data source:** Gideon Online API — <https://api-doc.gideononline.com/>
-- **Refresh cadence:** the source database is updated several times a day, so the pipeline runs on a recurring schedule rather than once.
+ETL pipeline that extracts infectious-disease data from the World Health Organization's Global Health Observatory (GHO) OData API, transforms it, and loads it into a database.
+
+- **Data source:** WHO GHO OData API — <https://who.int/data/gho/info/gho-odata-api> (base URL `https://ghoapi.azureedge.net/api`)
+- **Access:** public, no API key or login required.
+- **Initial scope (v0.1):** HIV and malaria indicators (see the issue for the full list).
+- **Refresh cadence:** the pipeline runs several times a day on a recurring schedule, to pick up new releases from the source.
 
 ## Overview
 
 The pipeline follows the classic Extract → Transform → Load flow:
 
-1. **Extract** — pull data from the Gideon Online API.
-2. **Transform** — clean, validate and reshape the raw records.
-3. **Load** — write the transformed data into the target database.
+1. **Extract** — read indicators and their country-year observations from the GHO OData API, using `$filter`, `$top` and `$skip` for paging.
+2. **Transform** — keep `NumericValue` as the numeric value, store the original `Value` text (it may contain ranges such as `580 [<500 - 660]`), and handle missing values.
+3. **Load** — upsert the observations into the target database, so re-runs do not duplicate rows.
+
+The base URL is set in configuration, not hardcoded, because the GHO host may change.
 
 ## Tech stack
 
