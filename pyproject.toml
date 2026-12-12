@@ -1,5 +1,5 @@
 [project]
-name = "gideon-etl"
+name = "who-gho-etl"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"

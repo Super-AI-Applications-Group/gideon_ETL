@@ -3,5 +3,5 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: gideon-etl:latest
+    image: who-gho-etl:latest
     restart: unless-stopped
