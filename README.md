@@ -1,6 +1,4 @@
-# gideon_ETL
-
-> Working name. The project name is still under discussion and may change.
+# who_gho_etl
 
 ETL pipeline that extracts infectious-disease data from the World Health Organization's Global Health Observatory (GHO) OData API, transforms it, and loads it into a database.
 
